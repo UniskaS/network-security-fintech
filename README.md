@@ -8,7 +8,7 @@ A layered, defence-in-depth redesign of a financial company's network (Melbourne
 The baseline network was completely flat: every device (workstations, servers, ATMs, cameras, guest laptops) could reach every other device. Management used Telnet and HTTP, inter-site traffic crossed the WAN in clear text, and there was no central authentication, no perimeter and no DMZ. One compromised machine meant full access to everything.
 
 ## Topology
-![Topology](images/topology.png)
+![Topology](topology.png)
 
 ```
 Internet (EXT-Host) → ISP-RTR → HQ-ASA → HQ-SW → HQ-RTR ═ IPsec VPN ═ B1-RTR / B2-RTR
@@ -31,25 +31,25 @@ Internet (EXT-Host) → ISP-RTR → HQ-ASA → HQ-SW → HQ-RTR ═ IPsec VPN �
 Every control was tested, not just configured.
 
 **Segmentation:** named VLANs with their access ports, unused ports isolated in VLAN 999
-![VLAN table](images/vlan-brief.png)
+![VLAN table](vlan-brief.png)
 
 **IPsec VPN:** both tunnels `QM_IDLE / ACTIVE` at the hub
-![ISAKMP SA](images/isakmp-sa-hub.png)
+![ISAKMP SA](isakmp-sa-hub.png)
 
 Branch 1 spoke showing an active ESP association (AES-256 / SHA-HMAC) with packets encapsulated and decapsulated
-![IPsec SA at Branch 1](images/ipsec-sa-branch1.png)
+![IPsec SA at Branch 1](ipsec-sa-branch1.png)
 
 **Access control:** extended named ACLs per VLAN
-![ACLs](images/acl-hit-counters.png)
+![ACLs](acl-hit-counters.png)
 
 **ASA firewall:** outside→DMZ permits only TCP 443; DMZ→inside permits only TCP 8443 to the app server
-![ASA access lists](images/asa-access-lists.png)
+![ASA access lists](asa-access-lists.png)
 
 An external host is blocked from reaching the internal database...
-![External host blocked](images/external-host-blocked.png)
+![External host blocked](external-host-blocked.png)
 
 ...while HTTPS to the DMZ web server succeeds
-![HTTPS allowed](images/https-to-dmz-allowed.png)
+![HTTPS allowed](https-to-dmz-allowed.png)
 
 ## A problem I solved
 After enabling TACACS+, every SSH login failed with `% Login invalid` even though the key and credentials matched. Using `debug aaa authentication`, I found two causes: the server's client entry used the wrong source IP (the router sources TACACS+ from its VLAN 50 sub-interface, not the management interface), and enabling `aaa new-model` had cleared the login method from the VTY lines. Fixing both restored central authentication.
@@ -65,7 +65,7 @@ Cisco Packet Tracer · Cisco IOS · Cisco ASA · TACACS+ · IPsec · SSH
 ## Repository structure
 ```
 ├── README.md
-├── images/        # topology and verification screenshots
+├── *.png                  # topology and verification screenshots
 └── network-security.pkt   # Packet Tracer project file
 ```
 
